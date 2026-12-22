@@ -1,0 +1,40 @@
+name: "pqc-scan"
+description: "Inventory quantum-vulnerable cryptography (RSA/ECC/DH, weak hashes, TLS/certs) and emit a CBOM-style JSON + markdown risk report. Beta."
+author: "CRIPTOGRAFIA"
+branding:
+  icon: "lock"
+  color: "purple"
+inputs:
+  path:
+    description: "File or directory to scan"
+    required: false
+    default: "."
+  fail-on:
+    description: "Fail the job at/above this severity: never|low|medium|high|critical"
+    required: false
+    default: "never"
+  json-output:
+    description: "Path for the CBOM-style JSON report"
+    required: false
+    default: "pqc-scan-report.json"
+  markdown-output:
+    description: "Path for the markdown risk report"
+    required: false
+    default: "pqc-scan-report.md"
+outputs:
+  json-output:
+    description: "Path to the CBOM-style JSON report"
+    value: ${{ inputs.json-output }}
+  markdown-output:
+    description: "Path to the markdown risk report"
+    value: ${{ inputs.markdown-output }}
+runs:
+  using: "composite"
+  steps:
+    - name: Run pqc-scan
+      shell: bash
+      run: >-
+        python3 "${{ github.action_path }}/pqc_scan.py" "${{ inputs.path }}"
+        --json "${{ inputs.json-output }}"
+        --md "${{ inputs.markdown-output }}"
+        --fail-on "${{ inputs.fail-on }}"
