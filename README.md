@@ -246,6 +246,29 @@ Directions, not dated promises — this is beta software built in public:
 - [ ] Hybrid-deployment detection (recognise X25519+ML-KEM etc. as migrated)
 - [ ] More ecosystems: dependency-manifest crypto libraries, IaC TLS policies
 
+## Run with Docker
+
+Nothing to install locally. Every push to `main` publishes a multi-arch image
+(amd64 and arm64) that runs as a non-root user and needs no network access:
+
+- `ghcr.io/criptografia-app/pqc-scan`
+- `criptografia/pqc-scan` on Docker Hub
+
+Tags: `latest` (main), `X.Y.Z` and `X.Y` for release tags, `sha-<short>` for each commit.
+
+```bash
+# scan the current directory (read-only mount)
+docker run --rm -v "$PWD:/work:ro" ghcr.io/criptografia-app/pqc-scan
+
+# CBOM-style JSON + markdown report written to ./out, fail on high
+mkdir -p out && docker run --rm --user "$(id -u):$(id -g)" \
+  -v "$PWD:/work:ro" -v "$PWD/out:/out" ghcr.io/criptografia-app/pqc-scan \
+  /work --json /out/pqc-scan.json --md /out/pqc-scan.md --fail-on high
+```
+
+The unit tests also run inside Docker: `docker build --target test .`
+(CI runs them on every push and pull request, then smoke-tests the image).
+
 ## FAQ
 
 **Does pqc-scan make us post-quantum ready or compliant?**
