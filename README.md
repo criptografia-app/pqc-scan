@@ -246,28 +246,45 @@ Directions, not dated promises — this is beta software built in public:
 - [ ] Hybrid-deployment detection (recognise X25519+ML-KEM etc. as migrated)
 - [ ] More ecosystems: dependency-manifest crypto libraries, IaC TLS policies
 
-## Run with Docker
+## Research alignment — Anthropic `crypto-notes`
 
-Nothing to install locally. Every push to `main` publishes a multi-arch image
-(amd64 and arm64) that runs as a non-root user and needs no network access:
+In December 2026 Anthropic published
+[`crypto-notes`](https://github.com/anthropics/crypto-notes), a public set of
+cryptography research notes (rough, unpolished, CC0/MIT). We track it because
+it works on exactly the problems CRIPTOGRAFIA builds for: post-quantum
+signatures, threshold signing, and what happens to custody when the
+cryptography changes underneath it.
 
-- `ghcr.io/criptografia-app/pqc-scan`
-- `criptografia/pqc-scan` on Docker Hub
+**Honest framing:** the constructions below are *research we align our
+roadmap with* — they are **not implemented in this tool today**, and nothing
+here is an endorsement by Anthropic. Where a note maps to something this
+tool already does, we say so; where it is future work, we say that too.
 
-Tags: `latest` (main), `X.Y.Z` and `X.Y` for release tags, `sha-<short>` for each commit.
+pqc-scan inventories quantum-vulnerable cryptography (RSA, ECC, DH, weak
+hashes, legacy TLS) so a team knows what must migrate before the NIST
+2030/2035 deadlines. The `crypto-notes` work is the other side of that
+migration — what the replacement cryptography looks like when it is fast
+and standardised:
 
-```bash
-# scan the current directory (read-only mount)
-docker run --rm -v "$PWD:/work:ro" ghcr.io/criptografia-app/pqc-scan
+- [000003 — Fast ML-KEM / ML-DSA](https://github.com/anthropics/crypto-notes/blob/main/notes/000003-fast-mlkem-mldsa/README.md) and
+  [000004 — Fast FrodoKEM](https://github.com/anthropics/crypto-notes/blob/main/notes/000004-fast-frodokem/README.md) — performance work on
+  the NIST-standardised replacements (FIPS 203/204) and a conservative
+  alternative. When pqc-scan flags RSA/ECDSA, these notes are evidence the
+  replacements are deployable at production speed, not just standardised
+  on paper.
+- [000014 — Standards](https://github.com/anthropics/crypto-notes/blob/main/notes/000014-standards/README.md) — the exact FIPS 203/204/205
+  transcriptions the other notes build on; our detection rules and
+  replacement mapping follow the same standards.
+- [000002 — Fast P-521 / P-384](https://github.com/anthropics/crypto-notes/blob/main/notes/000002-fast-p521-p384/README.md) and
+  [000016 — Fast hash-to-group for P-384/P-521](https://github.com/anthropics/crypto-notes/blob/main/notes/000016-fast-hash-to-group-p384-p521/README.md)
+  — a reminder that classical curves remain in inventories for years;
+  pqc-scan flags them as quantum-vulnerable regardless of how fast they
+  get.
 
-# CBOM-style JSON + markdown report written to ./out, fail on high
-mkdir -p out && docker run --rm --user "$(id -u):$(id -g)" \
-  -v "$PWD:/work:ro" -v "$PWD/out:/out" ghcr.io/criptografia-app/pqc-scan \
-  /work --json /out/pqc-scan.json --md /out/pqc-scan.md --fail-on high
-```
-
-The unit tests also run inside Docker: `docker build --target test .`
-(CI runs them on every push and pull request, then smoke-tests the image).
+What is true today: pqc-scan detects and reports; it does not implement
+ML-KEM, ML-DSA or FrodoKEM, and it does not migrate anything for you.
+Hybrid-deployment detection (recognising X25519+ML-KEM as migrated) is on
+the roadmap above.
 
 ## FAQ
 
